@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apna Store — Online Shopping</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.4;
+    }
+    .hidden { display: none !important; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.9s linear infinite; }
+
+    /* ==================== LOGIN SCREEN ==================== */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #6d28d9 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 32px 26px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+    }
+    .login-logo {
+      width: 62px;
+      height: 62px;
+      background: #4f46e5;
+      color: #fff;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 24px;
+      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+    }
+    .login-title { text-align: center; font-size: 24px; font-weight: 800; color: #0f172a; }
+    .login-sub { text-align: center; font-size: 13px; color: #64748b; margin-top: 4px; margin-bottom: 24px; }
+
+    .field-group { margin-bottom: 16px; }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .input-box {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border-radius: 13px;
+      border: 1.5px solid #e2e8f0;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      outline: none;
+      transition: 0.2s;
+      background: #fff;
+      color: #0f172a;
+    }
+    .input-box:focus { border-color: #4f46e5; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); }
+    .pin-input { background: #eef2ff; border-color: #c7d2fe; font-weight: 700; letter-spacing: 0.2em; }
+    .error-text { color: #e11d48; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+
+    .btn-primary {
+      width: 100%;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+      transition: 0.15s;
+    }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* ==================== HEADER & STORE ==================== */
+    #storeApp { min-height: 100vh; padding-bottom: 95px; }
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 14px; }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #4f46e5;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-name-row { display: flex; align-items: center; gap: 6px; }
+    .brand-title { font-size: 17px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; }
+    .sync-dot.syncing { background: #f59e0b; }
+    .sync-dot.error { background: #ef4444; }
+    .user-email {
+      font-size: 11px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 130px;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .nav-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .btn-ghost { background: #f1f5f9; color: #475569; }
+    .btn-ghost:hover { background: #e2e8f0; }
+    .btn-orders { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .btn-add { background: #4f46e5; color: #fff; }
+    .btn-cart { background: #0f172a; color: #fff; }
+    .badge-pill {
+      background: #4f46e5;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 99px;
+    }
+    .badge-amber { background: #d97706; }
+
+    /* Search & Categories */
+    .search-bar-wrap { padding-bottom: 10px; }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: 0.2s;
+    }
+    .search-input:focus { background: #fff; border-color: #6366f1; }
+
+    .cat-list {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 8px 0 2px;
+      scrollbar-width: none;
+    }
+    .cat-list::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      border: none;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .cat-btn.active { background: #4f46e5; color: #fff; }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 16px;
+    }
+    @media (min-width: 640px) {
+      .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    }
+    @media (min-width: 960px) {
+      .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .product-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .prod-img-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #f1f5f9;
+      overflow: hidden;
+    }
+    .prod-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .discount-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #059669;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+    .admin-card-actions {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      gap: 5px;
+    }
+    .icon-circle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.94);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .prod-info { padding: 11px 12px 6px; }
+    .prod-cat { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #4f46e5; letter-spacing: 0.04em; }
+    .prod-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prod-desc {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .prod-footer {
+      padding: 8px 12px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .price-now { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .price-mrp { font-size: 11px; color: #94a3b8; text-decoration: line-through; margin-left: 4px; }
+
+    .add-cart-btn {
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      background: #4f46e5;
+      color: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .qty-stepper button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .qty-stepper span { padding: 0 6px; font-size: 12px; font-weight: 800; }
+
+    /* Empty & Loader */
+    .center-box { text-align: center; padding: 56px 16px; }
+    .empty-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 24px;
+    }
+
+    /* Floating Cart Bar */
+    .floating-cart {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 25;
+    }
+    .floating-cart button {
+      width: 100%;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.38);
+      cursor: pointer;
+    }
+    .float-pill { background: rgba(255,255,255,0.2); padding: 3px 9px; border-radius: 8px; font-size: 12px; margin-right: 8px; }
+
+    /* ==================== MODALS ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 24px 24px 0 0;
+      padding: 22px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    @media (min-width: 640px) {
+      .modal-card { border-radius: 24px; }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-title { font-size: 18px; font-weight: 800; color: #0f172a; }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      background: #fff;
+      color: #0f172a;
+    }
+    .form-input:focus { border-color: #4f46e5; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .space-y > * + * { margin-top: 12px; }
+
+    .upload-zone {
+      display: block;
+      border: 2px dashed #c7d2fe;
+      background: #eef2ff;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .upload-zone img { width: 100%; height: 170px; object-fit: cover; border-radius: 12px; }
+
+    /* Cart & Checkout */
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 14px;
+    }
+    .cart-row img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+    .total-banner {
+      background: #f1f5f9;
+      padding: 12px 14px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pay-option {
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      display: block;
+    }
+    input[type="radio"]:checked + .pay-option {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+    .upi-box {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+    .upi-qr-wrap {
+      background: #fff;
+      padding: 8px;
+      border-radius: 14px;
+      display: inline-block;
+      margin: 8px 0;
+    }
+    .upi-qr-wrap img { width: 150px; height: 150px; display: block; }
+    .btn-emerald {
+      width: 100%;
+      background: #059669;
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Order Card */
+    .order-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+    .order-card.delivered { background: #f8fafc; opacity: 0.78; }
+    .pill-tag { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+    .pill-upi { background: #e0e7ff; color: #4338ca; }
+    .pill-cod { background: #fef3c7; color: #92400e; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99;
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 99px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginScreen">
+    <div class="login-card fade-in">
+      <div class="login-logo">
+        <i class="fa-solid fa-bag-shopping"></i>
+      </div>
+      <h1 class="login-title">Apna Store</h1>
+      <p class="login-sub">Sign in with your email to continue</p>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="field-group">
+          <label class="field-label">Email Address</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-envelope"></i>
+            <input type="email" id="loginEmail" required placeholder="Enter your email" class="input-box" oninput="checkAdminEmail()" />
+          </div>
+        </div>
+
+        <!-- Hidden PIN field (only opens for admin email) -->
+        <div id="adminPinBox" class="field-group hidden fade-in">
+          <label class="field-label" style="color:#4f46e5;">Security PIN</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock" style="color:#4f46e5;"></i>
+            <input type="password" id="adminPinInput" maxlength="6" placeholder="Enter PIN" class="input-box pin-input" />
+          </div>
+        </div>
+
+        <p id="loginError" class="error-text hidden"></p>
+
+        <button type="submit" class="btn-primary">
+          <span>Continue</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN STORE APP ==================== -->
+  <div id="storeApp" class="hidden">
+    <header class="header">
+      <div class="container">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+            <div style="min-width:0;">
+              <div class="brand-name-row">
+                <h1 class="brand-title">Apna Store</h1>
+                <span id="syncStatusDot" class="sync-dot" title="Live Synced"></span>
+              </div>
+              <p id="loggedUserBadge" class="user-email"></p>
+            </div>
+          </div>
+
+          <div class="nav-actions">
+            <button type="button" onclick="syncFromCloud(true)" id="refreshSyncBtn" class="nav-btn btn-ghost" title="Refresh Store">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+
+            <button type="button" id="adminOrdersBtn" onclick="openOrdersModal()" class="nav-btn btn-orders hidden">
+              <i class="fa-solid fa-receipt"></i>
+              <span id="orderCountBadge" class="badge-pill badge-amber">0</span>
+            </button>
+
+            <button type="button" id="adminAddBtn" onclick="openProductModal()" class="nav-btn btn-add hidden">
+              <i class="fa-solid fa-plus"></i>
+              <span>Add</span>
+            </button>
+
+            <button type="button" id="adminSettingsBtn" onclick="openSettingsModal()" class="nav-btn btn-ghost hidden" title="Settings">
+              <i class="fa-solid fa-gear"></i>
+            </button>
+
+            <button type="button" onclick="openCartModal()" class="nav-btn btn-cart">
+              <i class="fa-solid fa-cart-shopping"></i>
+              <span id="cartCountBadge" class="badge-pill">0</span>
+            </button>
+
+            <button type="button" onclick="logout()" class="nav-btn btn-ghost" title="Logout" style="color:#e11d48;">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-bar-wrap">
+          <div class="input-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" oninput="renderProducts()" placeholder="Search products, brands, categories..." class="search-input" />
+          </div>
+          <div id="categoryTabs" class="cat-list"></div>
+        </div>
+      </div>
+    </header>
+
+    <div id="cloudLoader" class="center-box hidden">
+      <i class="fa-solid fa-circle-notch spin" style="font-size:28px;color:#4f46e5;margin-bottom:8px;"></i>
+      <p style="font-size:12px;font-weight:700;color:#64748b;">Loading live store items...</p>
+    </div>
+
+    <main class="container">
+      <div id="productGrid" class="product-grid"></div>
+      <div id="emptyProducts" class="center-box hidden">
+        <div class="empty-circle"><i class="fa-solid fa-box-open"></i></div>
+        <h3 style="font-size:15px;font-weight:700;">No items available yet</h3>
+        <p style="font-size:12px;color:#64748b;margin-top:4px;">Check back soon or try another category.</p>
+      </div>
+    </main>
+
+    <div id="floatingCartBar" class="floating-cart hidden">
+      <button type="button" onclick="openCartModal()">
+        <div>
+          <span id="floatCartItems" class="float-pill">0 items</span>
+          <span>View Cart & Checkout</span>
+        </div>
+        <span id="floatCartTotal" style="font-size:16px;font-weight:800;">₹0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT PRODUCT MODAL ==================== -->
+  <div id="productModal" class="modal-backdrop hidden">
+    <div class="modal-card fade-in">
+      <div class="modal-header">
+        <h2 id="productModalTitle" class="modal-title">Add New Item</h2>
+        <button type="button" onclick="closeModal('productModal')" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="productForm" class="space-y" onsubmit="handleSaveProduct(event)">
+        <input type="hidden" id="editProductId" />
+
+        <div>
+          <label class="field-label">Product Photo (From Gallery)</label>
+          <label for="productImageFile" class="upload-zone">
+            <img id="imagePreview" class="hidden" />
+            <div id="uploadPlaceholder" style="padding:14px 0;">
+              <i class="fa-regular fa-images" style="font-size:28px;color:#4f46e5;margin-bottom:6px;"></i>
+              <p style="font-size:12px;font-weight:700;color:#4338ca;">Tap to Select Photo from Gallery</p>
+              <p style="font-size:11px;color:#64748b;margin-top:2px;">Auto-optimized for live cloud sync</p>
+            </div>
+          </label>
+          <input type="file" id="productImageFile" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+        </div>
+
+        <div>
+          <label class="field-label">Item Name *</label>
+          <input type="text" id="prodName" required placeholder="e.g., Wireless Earbuds" class="form-input" />
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Price (₹) *</label>
+            <input type="number" id="prodPrice" required min="1" placeholder="499" class="form-input" style="font-weight:700;" />
+          </div>
+          <div>
+            <label class="field-label">Original MRP (₹)</label>
+            <input type="number" id="prodMrp" min="1" placeholder="799" class="form-input" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Category *</label>
+          <input type="text" id="prodCategory" required list="categorySuggestions" placeholder="e.g., Electronics, Fashion, Grocery" class="form-input" />
+          <datalist id="categorySuggestions">
+            <option value="Electronics">
+            <option value="Fashion">
+            <option value="Grocery">
+            <option value="Home & Kitchen">
+            <option value="Beauty & Care">
+            <option value="Sports">
+          </datalist>
+        </div>
+
+        <div>
+          <label class="field-label">Description (Optional)</label>
+          <textarea id="prodDesc" rows="2" placeholder="Short product details..." class="form-input"></textarea>
+        </div>
+
+        <button type="submit" id="saveProdBtn" class="btn-primary">Save & Publish Item</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CART & CHECKOUT MODAL ==================== -->
+  <div id="cartModal" class="modal-backdrop hidden">
+    <div class="modal-card fade-in" style="max-width:500px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Your Cart & Checkout</h2>
+        <button type="button" onclick="closeModal('cartModal')" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="cartItemsContainer" class="space-y" style="margin-bottom:14px;"></div>
+
+      <div id="emptyCartMsg" class="center-box hidden">
+        <i class="fa-solid fa-cart-arrow-down" style="font-size:36px;color:#cbd5e1;margin-bottom:8px;"></i>
+        <p style="font-size:14px;font-weight:700;">Your cart is empty</p>
+        <p style="font-size:12px;color:#94a3b8;">Add items from Apna Store to place an order.</p>
+      </div>
+
+      <form id="checkoutForm" class="space-y hidden" style="border-top:1px solid #f1f5f9;padding-top:14px;" onsubmit="handlePlaceOrder(event)">
+        <div class="total-banner">
+          <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:#64748b;">Total Payable</span>
+          <span id="checkoutTotalAmount" style="font-size:20px;font-weight:800;color:#4f46e5;">₹0</span>
+        </div>
+
+        <div class="space-y">
+          <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;color:#334155;">1. Delivery Address</h3>
+
+          <div class="grid-2">
+            <input type="text" id="custName" required placeholder="Full Name *" class="form-input" />
+            <input type="tel" id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile *" class="form-input" />
+          </div>
+
+          <div class="grid-2">
+            <div class="input-wrap">
+              <input type="text" id="custPincode" required maxlength="6" pattern="[0-9]{6}" oninput="fetchPincodeDetails(this.value)" placeholder="6-Digit Pincode *" class="form-input" style="font-weight:700;" />
+              <span id="pinLoader" class="hidden" style="position:absolute;right:10px;top:11px;color:#4f46e5;font-size:12px;">
+                <i class="fa-solid fa-spinner spin"></i>
+              </span>
+            </div>
+            <select id="custArea" required class="form-input">
+              <option value="">Area / Locality *</option>
+            </select>
+          </div>
+
+          <input type="text" id="custCityState" readonly placeholder="City, State (Auto-filled from Pincode)" class="form-input" style="background:#f8fafc;color:#64748b;font-size:12px;font-weight:600;" />
+          <input type="text" id="custAddress" required placeholder="House No., Building, Street / Road *" class="form-input" />
+          <input type="text" id="custLandmark" required placeholder="Nearby Landmark (e.g., Near Temple / School) *" class="form-input" />
+        </div>
+
+        <div class="space-y" style="border-top:1px solid #f1f5f9;padding-top:12px;">
+          <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;color:#334155;">2. Payment Method</h3>
+
+          <div class="grid-2">
+            <label>
+              <input type="radio" name="paymentMode" value="COD" checked onchange="togglePaymentBox()" class="hidden" />
+              <div class="pay-option">
+                <i class="fa-solid fa-money-bill-wave" style="color:#059669;font-size:18px;margin-bottom:4px;"></i>
+                <p style="font-size:12px;font-weight:800;">Cash on Delivery</p>
+                <p style="font-size:10px;color:#64748b;">Pay when delivered</p>
+              </div>
+            </label>
+
+            <label>
+              <input type="radio" name="paymentMode" value="ONLINE" onchange="togglePaymentBox()" class="hidden" />
+              <div class="pay-option">
+                <i class="fa-solid fa-qrcode" style="color:#4f46e5;font-size:18px;margin-bottom:4px;"></i>
+                <p style="font-size:12px;font-weight:800;">Pay Online (UPI)</p>
+                <p style="font-size:10px;color:#64748b;">GPay / PhonePe / Paytm</p>
+              </div>
+            </label>
+          </div>
+
+          <div id="onlinePaymentBox" class="upi-box hidden fade-in">
+            <p style="font-size:12px;font-weight:700;color:#1e1b4b;">Scan QR or Tap Below to Pay <span id="upiPayAmountText" style="font-weight:800;">₹0</span></p>
+            <div class="upi-qr-wrap">
+              <img id="upiQrImage" src="" alt="UPI QR Code" />
+            </div>
+            <p style="font-size:11px;color:#475569;">UPI ID: <strong id="displayUpiId" style="color:#0f172a;"></strong></p>
+
+            <a id="upiDeepLinkBtn" href="#" class="btn-primary" style="text-decoration:none;margin-top:10px;padding:10px;font-size:12px;">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+              <span>Pay via UPI App (GPay / PhonePe / Paytm)</span>
+            </a>
+
+            <div style="text-align:left;margin-top:10px;">
+              <label class="field-label" style="margin-bottom:4px;">UPI Transaction / UTR ID (After Payment)</label>
+              <input type="text" id="custUtrId" placeholder="Enter 12-digit UTR / Ref No. (Optional)" class="form-input" style="font-size:12px;" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="placeOrderBtn" class="btn-emerald">
+          <i class="fa-brands fa-whatsapp" style="font-size:18px;"></i>
+          <span>Confirm & Place Order</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card fade-in">
+      <div class="modal-header">
+        <h2 class="modal-title">Store & Payment Settings</h2>
+        <button type="button" onclick="closeModal('settingsModal')" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="settingsForm" class="space-y" onsubmit="handleSaveSettings(event)">
+        <div>
+          <label class="field-label">Order Receiving WhatsApp Number</label>
+          <input type="text" id="settingWhatsapp" required placeholder="e.g., 919876543210 (with 91)" class="form-input" style="font-weight:700;" />
+          <p style="font-size:11px;color:#94a3b8;margin-top:4px;">Include country code 91 without + sign.</p>
+        </div>
+
+        <div>
+          <label class="field-label">Your UPI ID (For Online Payments)</label>
+          <input type="text" id="settingUpiId" required placeholder="e.g., apnastore@okicici or 9876543210@ybl" class="form-input" style="font-weight:700;" />
+        </div>
+
+        <div>
+          <label class="field-label">Store / Payee Name on UPI</label>
+          <input type="text" id="settingUpiName" required placeholder="Apna Store" class="form-input" />
+        </div>
+
+        <button type="submit" id="saveSettingsBtn" class="btn-primary">Save Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN ORDERS DASHBOARD MODAL ==================== -->
+  <div id="ordersModal" class="modal-backdrop hidden">
+    <div class="modal-card fade-in" style="max-width:580px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Received Customer Orders</h2>
+          <p style="font-size:11px;color:#64748b;">Live orders from all customers appear here</p>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" onclick="syncFromCloud(true)" class="nav-btn" style="background:#eef2ff;color:#4f46e5;">
+            <i class="fa-solid fa-rotate"></i> Refresh
+          </button>
+          <button type="button" onclick="closeModal('ordersModal')" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div id="ordersListContainer" class="space-y"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    // ==================== JSONBIN CLOUD CONFIG ====================
+    const JSONBIN_ID = "6b0fe51e9ae09061bb915935";
+    const JSONBIN_KEY = "$2a$10$i1R6HjM3qX28CnnRcqWR8ugWBpxUSgqRbXzVGmZlTL2o5YIi8nfn2";
+    const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
+
+    const ADMIN_EMAIL = "admin@apnastore.com";
+    const ADMIN_PIN = "1234";
+
+    let products = [];
+    let orders = [];
+    let settings = {
+      whatsapp: "919876543210",
+      upiId: "apnastore@upi",
+      upiName: "Apna Store"
+    };
+
+    let cart = JSON.parse(localStorage.getItem("apna_cart") || "{}");
+    let currentUser = JSON.parse(localStorage.getItem("apna_user") || "null");
+    let selectedCategory = "All";
+    let uploadedImageBase64 = "";
+    let isSyncing = false;
+
+    // ==================== CLOUD SYNC FUNCTIONS ====================
+    async function syncFromCloud(showNotification = false) {
+      if (isSyncing) return;
+      isSyncing = true;
+      const refreshIcon = document.querySelector("#refreshSyncBtn i");
+      const dot = document.getElementById("syncStatusDot");
+      if (refreshIcon) refreshIcon.classList.add("spin");
+      if (dot) dot.className = "sync-dot syncing";
+
+      try {
+        const res = await fetch(`${JSONBIN_URL}/latest`, {
+          headers: { "X-Master-Key": JSONBIN_KEY }
+        });
+        if (!res.ok) throw new Error("Sync failed");
+        const json = await res.json();
+        const record = json.record || {};
+
+        products = Array.isArray(record.products) ? record.products : [];
+        orders = Array.isArray(record.orders) ? record.orders : [];
+        if (record.settings) {
+          settings = { ...settings, ...record.settings };
+        }
+
+        if (dot) dot.className = "sync-dot";
+        updateOrderBadge();
+        renderCategories();
+        renderProducts();
+        updateCartUI();
+
+        if (!document.getElementById("ordersModal").classList.contains("hidden")) {
+          renderOrdersList();
+        }
+        if (showNotification) showToast("Store synced with live cloud!");
+      } catch (err) {
+        console.error(err);
+        if (dot) dot.className = "sync-dot error";
+        if (showNotification) showToast("Sync failed. Check internet.");
+      } finally {
+        isSyncing = false;
+        if (refreshIcon) refreshIcon.classList.remove("spin");
+        document.getElementById("cloudLoader").classList.add("hidden");
+      }
+    }
+
+    async function saveToCloud() {
+      const dot = document.getElementById("syncStatusDot");
+      if (dot) dot.className = "sync-dot syncing";
+      try {
+        const payload = { products, orders, settings };
+        const res = await fetch(JSONBIN_URL, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": JSONBIN_KEY
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("Save failed");
+        if (dot) dot.className = "sync-dot";
+        return true;
+      } catch (err) {
+        console.error(err);
+        if (dot) dot.className = "sync-dot error";
+        showToast("Cloud save error! Check image size or internet.");
+        return false;
+      }
+    }
+
+    // ==================== LOGIN LOGIC ====================
+    function checkAdminEmail() {
+      const val = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const adminPinBox = document.getElementById("adminPinBox");
+      const adminPinInput = document.getElementById("adminPinInput");
+      document.getElementById("loginError").classList.add("hidden");
+
+      if (val === ADMIN_EMAIL) {
+        adminPinBox.classList.remove("hidden");
+        adminPinInput.required = true;
+      } else {
+        adminPinBox.classList.add("hidden");
+        adminPinInput.required = false;
+        adminPinInput.value = "";
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const loginError = document.getElementById("loginError");
+
+      if (!email) return;
+
+      if (email === ADMIN_EMAIL) {
+        if (pin !== ADMIN_PIN) {
+          loginError.textContent = "Incorrect Security PIN.";
+          loginError.classList.remove("hidden");
+          return;
+        }
+        currentUser = { email, isAdmin: true };
+      } else {
+        currentUser = { email, isAdmin: false };
+      }
+
+      localStorage.setItem("apna_user", JSON.stringify(currentUser));
+      initApp();
+    }
+
+    function logout() {
+      localStorage.removeItem("apna_user");
+      currentUser = null;
+      document.getElementById("storeApp").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("loginEmail").value = "";
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminPinBox").classList.add("hidden");
+    }
+
+    async function initApp() {
+      if (!currentUser) return;
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("storeApp").classList.remove("hidden");
+      document.getElementById("loggedUserBadge").textContent = currentUser.email;
+
+      if (currentUser.isAdmin) {
+        document.getElementById("adminAddBtn").classList.remove("hidden");
+        document.getElementById("adminSettingsBtn").classList.remove("hidden");
+        document.getElementById("adminOrdersBtn").classList.remove("hidden");
+      } else {
+        document.getElementById("adminAddBtn").classList.add("hidden");
+        document.getElementById("adminSettingsBtn").classList.add("hidden");
+        document.getElementById("adminOrdersBtn").classList.add("hidden");
+      }
+
+      document.getElementById("cloudLoader").classList.remove("hidden");
+      await syncFromCloud(false);
+    }
+
+    setInterval(() => {
+      if (currentUser && !isSyncing) {
+        syncFromCloud(false);
+      }
+    }, 20000);
+
+    // ==================== CATEGORIES & PRODUCTS ====================
+    function renderCategories() {
+      const cats = ["All", ...new Set(products.map(p => p.category))];
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = cats.map(cat => `
+        <button type="button" onclick="selectCategory('${cat}')" class="cat-btn ${selectedCategory === cat ? "active" : ""}">
+          ${cat}
+        </button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = selectedCategory === "All" || p.category === selectedCategory;
+        const matchSearch = p.name.toLowerCase().includes(query) ||
+                            p.category.toLowerCase().includes(query) ||
+                            (p.desc && p.desc.toLowerCase().includes(query));
+        return matchCat && matchSearch;
+      });
+
+      const grid = document.getElementById("productGrid");
+      const empty = document.getElementById("emptyProducts");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map(p => {
+        const qty = cart[p.id] || 0;
+        const discount = p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+
+        return `
+          <div class="product-card">
+            <div>
+              <div class="prod-img-box">
+                <img src="${p.image || 'https://via.placeholder.com/400?text=Apna+Store'}" alt="${p.name}" />
+                ${discount > 0 ? `<span class="discount-tag">${discount}% OFF</span>` : ""}
+
+                ${currentUser && currentUser.isAdmin ? `
+                  <div class="admin-card-actions">
+                    <button type="button" onclick="openProductModal('${p.id}')" class="icon-circle-btn" style="color:#4f46e5;">
+                      <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button type="button" onclick="deleteProduct('${p.id}')" class="icon-circle-btn" style="color:#e11d48;">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="prod-info">
+                <span class="prod-cat">${p.category}</span>
+                <h3 class="prod-title">${p.name}</h3>
+                ${p.desc ? `<p class="prod-desc">${p.desc}</p>` : ""}
+              </div>
+            </div>
+
+            <div class="prod-footer">
+              <div>
+                <span class="price-now">₹${p.price}</span>
+                ${p.mrp && p.mrp > p.price ? `<span class="price-mrp">₹${p.mrp}</span>` : ""}
+              </div>
+
+              ${qty === 0 ? `
+                <button type="button" onclick="updateCart('${p.id}', 1)" class="add-cart-btn">+ Add</button>
+              ` : `
+                <div class="qty-stepper">
+                  <button type="button" onclick="updateCart('${p.id}', -1)">-</button>
+                  <span>${qty}</span>
+                  <button type="button" onclick="updateCart('${p.id}', 1)">+</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==================== ADMIN GALLERY UPLOAD & PRODUCT CRUD ====================
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 450;
+          const scale = Math.min(1, MAX_WIDTH / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          uploadedImageBase64 = canvas.toDataURL("image/jpeg", 0.65);
+          const preview = document.getElementById("imagePreview");
+          preview.src = uploadedImageBase64;
+          preview.classList.remove("hidden");
+          document.getElementById("uploadPlaceholder").classList.add("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openProductModal(id = null) {
+      document.getElementById("productForm").reset();
+      uploadedImageBase64 = "";
+      document.getElementById("imagePreview").classList.add("hidden");
+      document.getElementById("uploadPlaceholder").classList.remove("hidden");
+
+      if (id) {
+        const p = products.find(item => item.id === id);
+        if (!p) return;
+        document.getElementById("productModalTitle").textContent = "Edit Item";
+        document.getElementById("editProductId").value = p.id;
+        document.getElementById("prodName").value = p.name;
+        document.getElementById("prodPrice").value = p.price;
+        document.getElementById("prodMrp").value = p.mrp || "";
+        document.getElementById("prodCategory").value = p.category;
+        document.getElementById("prodDesc").value = p.desc || "";
+        if (p.image) {
+          uploadedImageBase64 = p.image;
+          const preview = document.getElementById("imagePreview");
+          preview.src = p.image;
+          preview.classList.remove("hidden");
+          document.getElementById("uploadPlaceholder").classList.add("hidden");
+        }
+      } else {
+        document.getElementById("productModalTitle").textContent = "Add New Item";
+        document.getElementById("editProductId").value = "";
+      }
+
+      document.getElementById("productModal").classList.remove("hidden");
+    }
+
+    async function handleSaveProduct(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveProdBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing to Live Store...";
+
+      await syncFromCloud(false);
+
+      const id = document.getElementById("editProductId").value;
+      const newProd = {
+        id: id || "p_" + Date.now(),
+        name: document.getElementById("prodName").value.trim(),
+        price: Number(document.getElementById("prodPrice").value),
+        mrp: Number(document.getElementById("prodMrp").value) || null,
+        category: document.getElementById("prodCategory").value.trim(),
+        desc: document.getElementById("prodDesc").value.trim(),
+        image: uploadedImageBase64 || "https://via.placeholder.com/400?text=Apna+Store"
+      };
+
+      if (id) {
+        products = products.map(p => p.id === id ? newProd : p);
+      } else {
+        products.unshift(newProd);
+      }
+
+      const ok = await saveToCloud();
+      btn.disabled = false;
+      btn.textContent = "Save & Publish Item";
+
+      if (ok) {
+        closeModal("productModal");
+        renderCategories();
+        renderProducts();
+        showToast(id ? "Item updated live!" : "New item published live!");
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Delete this item from Apna Store?")) return;
+      showToast("Deleting...");
+      await syncFromCloud(false);
+      products = products.filter(p => p.id !== id);
+      delete cart[id];
+      localStorage.setItem("apna_cart", JSON.stringify(cart));
+      const ok = await saveToCloud();
+      if (ok) {
+        renderCategories();
+        renderProducts();
+        updateCartUI();
+        showToast("Item deleted live!");
+      }
+    }
+
+    // ==================== CART & CHECKOUT ====================
+    function updateCart(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      localStorage.setItem("apna_cart", JSON.stringify(cart));
+      renderProducts();
+      updateCartUI();
+    }
+
+    function getCartSummary() {
+      let totalItems = 0;
+      let totalAmount = 0;
+      const items = [];
+
+      for (const [id, qty] of Object.entries(cart)) {
+        const p = products.find(item => item.id === id);
+        if (p) {
+          totalItems += qty;
+          totalAmount += p.price * qty;
+          items.push({ id: p.id, name: p.name, price: p.price, image: p.image, qty, subtotal: p.price * qty });
+        }
+      }
+      return { items, totalItems, totalAmount };
+    }
+
+    function updateCartUI() {
+      const { totalItems, totalAmount } = getCartSummary();
+      document.getElementById("cartCountBadge").textContent = totalItems;
+
+      const floatBar = document.getElementById("floatingCartBar");
+      if (totalItems > 0) {
+        floatBar.classList.remove("hidden");
+        document.getElementById("floatCartItems").textContent = `${totalItems} item${totalItems > 1 ? "s" : ""}`;
+        document.getElementById("floatCartTotal").textContent = `₹${totalAmount}`;
+      } else {
+        floatBar.classList.add("hidden");
+      }
+    }
+
+    function openCartModal() {
+      renderCartModal();
+      document.getElementById("cartModal").classList.remove("hidden");
+    }
+
+    function renderCartModal() {
+      const { items, totalAmount } = getCartSummary();
+      const container = document.getElementById("cartItemsContainer");
+      const emptyMsg = document.getElementById("emptyCartMsg");
+      const form = document.getElementById("checkoutForm");
+
+      if (items.length === 0) {
+        container.innerHTML = "";
+        emptyMsg.classList.remove("hidden");
+        form.classList.add("hidden");
+        return;
+      }
+
+      emptyMsg.classList.add("hidden");
+      form.classList.remove("hidden");
+      document.getElementById("checkoutTotalAmount").textContent = `₹${totalAmount}`;
+
+      container.innerHTML = items.map(item => `
+        <div class="cart-row">
+          <img src="${item.image}" />
+          <div style="flex:1;min-width:0;">
+            <h4 style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}</h4>
+            <p style="font-size:12px;font-weight:800;color:#4f46e5;">₹${item.price} × ${item.qty} = ₹${item.subtotal}</p>
+          </div>
+          <div class="qty-stepper" style="background:#fff;border:1px solid #e2e8f0;color:#0f172a;">
+            <button type="button" onclick="updateCart('${item.id}', -1); renderCartModal();" style="color:#0f172a;">-</button>
+            <span>${item.qty}</span>
+            <button type="button" onclick="updateCart('${item.id}', 1); renderCartModal();" style="color:#0f172a;">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      updateOnlinePaymentDetails(totalAmount);
+    }
+
+    // ==================== PINCODE AUTO-AREA API ====================
+    async function fetchPincodeDetails(pin) {
+      const areaSelect = document.getElementById("custArea");
+      const cityStateInput = document.getElementById("custCityState");
+      const loader = document.getElementById("pinLoader");
+
+      if (pin.length !== 6 || !/^\d{6}$/.test(pin)) {
+        areaSelect.innerHTML = '<option value="">Area / Locality *</option>';
+        cityStateInput.value = "";
+        return;
+      }
+
+      loader.classList.remove("hidden");
+      try {
+        const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+        const data = await res.json();
+
+        if (data[0] && data[0].Status === "Success" && data[0].PostOffice) {
+          const postOffices = data[0].PostOffice;
+          const district = postOffices[0].District;
+          const state = postOffices[0].State;
+          cityStateInput.value = `${district}, ${state}`;
+
+          areaSelect.innerHTML = postOffices.map(po =>
+            `<option value="${po.Name}">${po.Name}</option>`
+          ).join("");
+        } else {
+          cityStateInput.value = "Invalid Pincode";
+          areaSelect.innerHTML = '<option value="">Enter valid Pincode</option>';
+        }
+      } catch (err) {
+        cityStateInput.value = "Manual Area Entry";
+        areaSelect.innerHTML = '<option value="Local Area">Local Area</option>';
+      } finally {
+        loader.classList.add("hidden");
+      }
+    }
+
+    // ==================== PAYMENT TOGGLE & UPI QR ====================
+    function togglePaymentBox() {
+      const mode = document.querySelector('input[name="paymentMode"]:checked').value;
+      const box = document.getElementById("onlinePaymentBox");
+      if (mode === "ONLINE") {
+        box.classList.remove("hidden");
+        const { totalAmount } = getCartSummary();
+        updateOnlinePaymentDetails(totalAmount);
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function updateOnlinePaymentDetails(amount) {
+      const upiId = settings.upiId || "apnastore@upi";
+      const upiName = encodeURIComponent(settings.upiName || "Apna Store");
+      const upiUrl = `upi://pay?pa=${upiId}&pn=${upiName}&am=${amount}&cu=INR`;
+
+      document.getElementById("upiPayAmountText").textContent = `₹${amount}`;
+      document.getElementById("displayUpiId").textContent = upiId;
+      document.getElementById("upiDeepLinkBtn").href = upiUrl;
+      document.getElementById("upiQrImage").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+    }
+
+    // ==================== PLACE ORDER ====================
+    async function handlePlaceOrder(e) {
+      e.preventDefault();
+      const { items, totalAmount } = getCartSummary();
+      if (items.length === 0) return;
+
+      const btn = document.getElementById("placeOrderBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner spin"></i> <span>Placing Order...</span>`;
+
+      await syncFromCloud(false);
+
+      const payMode = document.querySelector('input[name="paymentMode"]:checked').value;
+      const utrId = document.getElementById("custUtrId").value.trim();
+
+      const cleanOrderItems = items.map(i => ({
+        name: i.name,
+        price: i.price,
+        qty: i.qty,
+        subtotal: i.subtotal
+      }));
+
+      const order = {
+        id: "ORD-" + Math.floor(100000 + Math.random() * 900000),
+        date: new Date().toLocaleString("en-IN"),
+        customerEmail: currentUser.email,
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        pincode: document.getElementById("custPincode").value.trim(),
+        area: document.getElementById("custArea").value,
+        cityState: document.getElementById("custCityState").value,
+        address: document.getElementById("custAddress").value.trim(),
+        landmark: document.getElementById("custLandmark").value.trim(),
+        paymentMode: payMode,
+        utrId: payMode === "ONLINE" ? (utrId || "Not Entered") : "N/A",
+        items: cleanOrderItems,
+        totalAmount,
+        status: "Pending"
+      };
+
+      orders.unshift(order);
+      await saveToCloud();
+      updateOrderBadge();
+
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> <span>Confirm & Place Order</span>`;
+
+      const itemLines = cleanOrderItems.map((i, idx) => `${idx + 1}. ${i.name} (x${i.qty}) - ₹${i.subtotal}`).join("\n");
+      const paymentText = payMode === "COD"
+        ? "Cash on Delivery (COD)"
+        : `Online UPI (UTR: ${order.utrId})`;
+
+      const msg =
+`*NEW ORDER — APNA STORE* 🛍️
+*Order ID:* ${order.id}
+*Payment:* ${paymentText}
+
+*Items:*
+${itemLines}
+
+*Total Amount:* ₹${totalAmount}
+
+*Customer Details:*
+Name: ${order.name}
+Mobile: ${order.phone}
+Address: ${order.address}, ${order.area}
+Landmark: ${order.landmark}
+Pincode: ${order.pincode} (${order.cityState})`;
+
+      cart = {};
+      localStorage.setItem("apna_cart", JSON.stringify(cart));
+      updateCartUI();
+      renderProducts();
+      closeModal("cartModal");
+      showToast("Order placed! Opening WhatsApp...");
+
+      const waNumber = settings.whatsapp.replace(/\D/g, "");
+      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    // ==================== ADMIN SETTINGS & ORDERS ====================
+    function openSettingsModal() {
+      document.getElementById("settingWhatsapp").value = settings.whatsapp;
+      document.getElementById("settingUpiId").value = settings.upiId;
+      document.getElementById("settingUpiName").value = settings.upiName;
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    async function handleSaveSettings(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveSettingsBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      await syncFromCloud(false);
+      settings = {
+        whatsapp: document.getElementById("settingWhatsapp").value.trim(),
+        upiId: document.getElementById("settingUpiId").value.trim(),
+        upiName: document.getElementById("settingUpiName").value.trim()
+      };
+      const ok = await saveToCloud();
+      btn.disabled = false;
+      btn.textContent = "Save Settings";
+
+      if (ok) {
+        closeModal("settingsModal");
+        showToast("Store settings saved live!");
+      }
+    }
+
+    function updateOrderBadge() {
+      const pending = orders.filter(o => o.status === "Pending").length;
+      document.getElementById("orderCountBadge").textContent = pending;
+    }
+
+    async function openOrdersModal() {
+      document.getElementById("ordersModal").classList.remove("hidden");
+      renderOrdersList();
+      await syncFromCloud(false);
+    }
+
+    function renderOrdersList() {
+      const container = document.getElementById("ordersListContainer");
+      if (orders.length === 0) {
+        container.innerHTML = `<p style="text-align:center;font-size:13px;color:#94a3b8;padding:36px 0;">No orders received yet.</p>`;
+      } else {
+        container.innerHTML = orders.map(o => `
+          <div class="order-card ${o.status === 'Delivered' ? 'delivered' : ''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <div>
+                <span style="font-size:12px;font-weight:800;color:#4f46e5;">${o.id}</span>
+                <span style="font-size:11px;color:#94a3b8;margin-left:6px;">${o.date}</span>
+              </div>
+              <span class="pill-tag ${o.paymentMode === 'ONLINE' ? 'pill-upi' : 'pill-cod'}">
+                ${o.paymentMode === 'ONLINE' ? `UPI (${o.utrId})` : 'COD'}
+              </span>
+            </div>
+
+            <div style="font-size:12px;color:#334155;margin-bottom:8px;">
+              <p><strong>${o.name}</strong> • <a href="tel:${o.phone}" style="color:#4f46e5;font-weight:700;">${o.phone}</a></p>
+              <p style="color:#64748b;margin-top:2px;">${o.address}, ${o.area}, Landmark: ${o.landmark} — <strong>${o.pincode}</strong> (${o.cityState})</p>
+            </div>
+
+            <div style="background:#f8fafc;padding:10px;border-radius:12px;font-size:12px;margin-bottom:8px;">
+              ${o.items.map(i => `<div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span>${i.name} × ${i.qty}</span><strong>₹${i.subtotal}</strong></div>`).join("")}
+              <div style="border-top:1px solid #e2e8f0;padding-top:5px;margin-top:5px;display:flex;justify-content:space-between;font-weight:800;">
+                <span>Total</span>
+                <span>₹${o.totalAmount}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12px;font-weight:700;color:${o.status === 'Delivered' ? '#059669' : '#d97706'};">
+                Status: ${o.status}
+              </span>
+              ${o.status === "Pending" ? `
+                <button type="button" onclick="markDelivered('${o.id}')" class="nav-btn" style="background:#059669;color:#fff;">
+                  Mark Delivered
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function markDelivered(orderId) {
+      showToast("Updating status...");
+      await syncFromCloud(false);
+      orders = orders.map(o => o.id === orderId ? { ...o, status: "Delivered" } : o);
+      const ok = await saveToCloud();
+      if (ok) {
+        updateOrderBadge();
+        renderOrdersList();
+        showToast("Order marked as Delivered!");
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
